@@ -1,16 +1,31 @@
-## Hi there 👋
+<img src="./assets/ai.gif" width="100%" />
 
-<!--
-**yoonseonjae/YOONSEONJAE** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+# Hi, I'm Yoon 👋
+Robotics · ROS2 · Computer Vision  
+From simulation to real-world robot control.
 
-Here are some ideas to get you started:
+---
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## 🛠 Tech Stack
+![ROS2](https://img.shields.io/badge/ROS2-Humble-blue)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![C++](https://img.shields.io/badge/C++-00599C?logo=c%2B%2B&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?logo=opencv&logoColor=white)
+
+---
+
+## 🚀 Projects
+- **Twolink / Moveo Robot Control** (ROS2, Gazebo, Real Hardware)
+- **ArUco-based Distance & IK Tracking**
+
+---
+
+## 📊 GitHub Stats
+<img src="https://github-readme-stats.vercel.app/api?username=YOONSEONJAE&show_icons=true&theme=tokyonight" />
+
+<img src="https://github-readme-stats.vercel.app/api/top-langs/?username=YOONSEONJAE&layout=compact&theme=tokyonight" />
+
+---
+
+## 📈 Activity
+<img src="https://github-readme-activity-graph.vercel.app/graph?username=YOONSEONJAE&theme=react-dark" />
