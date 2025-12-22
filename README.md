@@ -13,6 +13,10 @@ From simulation to real-world robot control.
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![C++](https://img.shields.io/badge/C++-00599C?logo=c%2B%2B&logoColor=white)
 ![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?logo=opencv&logoColor=white)
+<img src="https://img.shields.io/badge/Ubuntu-20.04-000000?logo=ubuntu&logoColor=white" />
+<img src="https://img.shields.io/badge/Ubuntu-22.04-000000?logo=ubuntu&logoColor=white" />
+
+
 
 ---
 
