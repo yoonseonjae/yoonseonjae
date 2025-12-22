@@ -36,6 +36,3 @@ From simulation to real-world robot control.
 ## 📈 Activity
 <img src="https://github-readme-activity-graph.vercel.app/graph?username=YOONSEONJAE&theme=react-dark" />
 
-## 📫 Contact Me
-[![Email](https://img.shields.io/badge/Email-gch08310%40naver.com-03C75A?logo=naver&logoColor=white)](mailto:gch08310@naver.com)
-
