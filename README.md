@@ -1,4 +1,4 @@
-<img src="./assets/github_profile.png" width="100%" />
+<img src="./github_profile.png" width="100%" />
 
 # Hi, I'm Yoon 👋
 Robotics · ROS2 · Computer Vision  
