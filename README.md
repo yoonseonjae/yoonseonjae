@@ -3,6 +3,8 @@
 # Hi, I'm Yoon 👋
 Robotics · ROS2 · Computer Vision  
 From simulation to real-world robot control.
+## 📫 Contact Me
+[![Email](https://img.shields.io/badge/Email-gch08310%40naver.com-03C75A?logo=naver&logoColor=white)](mailto:gch08310@naver.com)
 
 ---
 
