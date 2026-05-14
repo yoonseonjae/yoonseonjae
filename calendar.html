@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>인터랙티브 달력</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .calendar-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .calendar-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .calendar-header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.4);
+            transform: scale(1.1);
+        }
+
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            background: #f8f9fa;
+            padding: 15px 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .weekday {
+            text-align: center;
+            font-weight: 600;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .weekday:first-child {
+            color: #e74c3c;
+        }
+
+        .weekday:last-child {
+            color: #3498db;
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+            padding: 10px;
+        }
+
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            min-height: 80px;
+        }
+
+        .day:hover {
+            background: #f0f0f0;
+            transform: scale(1.05);
+        }
+
+        .day.other-month {
+            color: #ccc;
+        }
+
+        .day.today {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .day.today:hover {
+            background: linear-gradient(135deg, #5a6fd6 0%, #6a4190 100%);
+        }
+
+        .day-number {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .day:nth-child(7n+1) .day-number {
+            color: #e74c3c;
+        }
+
+        .day:nth-child(7n) .day-number {
+            color: #3498db;
+        }
+
+        .day.today .day-number,
+        .day.today:nth-child(7n+1) .day-number,
+        .day.today:nth-child(7n) .day-number {
+            color: white;
+        }
+
+        .events-preview {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .event-dot {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            font-size: 0.6rem;
+            padding: 0 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .event-dot.work { background: #3498db; }
+        .event-dot.personal { background: #2ecc71; }
+        .event-dot.important { background: #e74c3c; }
+        .event-dot.other { background: #9b59b6; }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal h2 {
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .category-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .category-option {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 2px solid #eee;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .category-option:hover {
+            border-color: #667eea;
+        }
+
+        .category-option.selected {
+            color: white;
+            border-color: transparent;
+        }
+
+        .category-option.work.selected { background: #3498db; }
+        .category-option.personal.selected { background: #2ecc71; }
+        .category-option.important.selected { background: #e74c3c; }
+        .category-option.other.selected { background: #9b59b6; }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .events-list {
+            margin-top: 20px;
+        }
+
+        .event-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid;
+        }
+
+        .event-item.work { border-color: #3498db; }
+        .event-item.personal { border-color: #2ecc71; }
+        .event-item.important { border-color: #e74c3c; }
+        .event-item.other { border-color: #9b59b6; }
+
+        .event-info h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .event-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .delete-event {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 5px;
+        }
+
+        .delete-event:hover {
+            transform: scale(1.2);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .no-events {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="calendar-container">
+        <div class="calendar-header">
+            <h1 id="currentMonth">2026년 5월</h1>
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick="changeMonth(-1)">◀</button>
+                <button class="nav-btn" onclick="goToToday()">오늘</button>
+                <button class="nav-btn" onclick="changeMonth(1)">▶</button>
+            </div>
+        </div>
+        <div class="weekdays">
+            <div class="weekday">일</div>
+            <div class="weekday">월</div>
+            <div class="weekday">화</div>
+            <div class="weekday">수</div>
+            <div class="weekday">목</div>
+            <div class="weekday">금</div>
+            <div class="weekday">토</div>
+        </div>
+        <div class="days-grid" id="daysGrid"></div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h2>
+                <span id="modalTitle">일정 관리</span>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </h2>
+
+            <div id="eventForm">
+                <div class="form-group">
+                    <label>일정 제목</label>
+                    <input type="text" id="eventTitle" placeholder="일정을 입력하세요">
+                </div>
+
+                <div class="form-group">
+                    <label>카테고리</label>
+                    <div class="category-options">
+                        <div class="category-option work" data-category="work" onclick="selectCategory('work')">업무</div>
+                        <div class="category-option personal" data-category="personal" onclick="selectCategory('personal')">개인</div>
+                        <div class="category-option important" data-category="important" onclick="selectCategory('important')">중요</div>
+                        <div class="category-option other" data-category="other" onclick="selectCategory('other')">기타</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>메모</label>
+                    <textarea id="eventMemo" rows="3" placeholder="메모를 입력하세요 (선택사항)"></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="saveEvent()">일정 추가</button>
+                </div>
+            </div>
+
+            <div class="events-list" id="eventsList"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentDate = new Date(2026, 4, 1);
+        let selectedDate = null;
+        let selectedCategory = 'work';
+        let events = JSON.parse(localStorage.getItem('calendarEvents')) || {};
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            document.getElementById('currentMonth').textContent = `${year}년 ${month + 1}월`;
+
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const startDay = firstDay.getDay();
+            const totalDays = lastDay.getDate();
+
+            const prevLastDay = new Date(year, month, 0).getDate();
+
+            const daysGrid = document.getElementById('daysGrid');
+            daysGrid.innerHTML = '';
+
+            const today = new Date();
+
+            for (let i = startDay - 1; i >= 0; i--) {
+                const day = prevLastDay - i;
+                const dateKey = formatDateKey(year, month - 1, day);
+                daysGrid.appendChild(createDayElement(day, 'other-month', dateKey));
+            }
+
+            for (let day = 1; day <= totalDays; day++) {
+                const dateKey = formatDateKey(year, month, day);
+                const isToday = today.getFullYear() === year &&
+                               today.getMonth() === month &&
+                               today.getDate() === day;
+                daysGrid.appendChild(createDayElement(day, isToday ? 'today' : '', dateKey));
+            }
+
+            const remainingDays = 42 - (startDay + totalDays);
+            for (let day = 1; day <= remainingDays; day++) {
+                const dateKey = formatDateKey(year, month + 1, day);
+                daysGrid.appendChild(createDayElement(day, 'other-month', dateKey));
+            }
+        }
+
+        function formatDateKey(year, month, day) {
+            const actualDate = new Date(year, month, day);
+            return `${actualDate.getFullYear()}-${String(actualDate.getMonth() + 1).padStart(2, '0')}-${String(actualDate.getDate()).padStart(2, '0')}`;
+        }
+
+        function createDayElement(day, className, dateKey) {
+            const dayDiv = document.createElement('div');
+            dayDiv.className = `day ${className}`;
+            dayDiv.onclick = () => openModal(dateKey);
+
+            const dayNumber = document.createElement('div');
+            dayNumber.className = 'day-number';
+            dayNumber.textContent = day;
+            dayDiv.appendChild(dayNumber);
+
+            const eventsPreview = document.createElement('div');
+            eventsPreview.className = 'events-preview';
+
+            if (events[dateKey]) {
+                events[dateKey].slice(0, 3).forEach(event => {
+                    const dot = document.createElement('div');
+                    dot.className = `event-dot ${event.category}`;
+                    eventsPreview.appendChild(dot);
+                });
+            }
+
+            dayDiv.appendChild(eventsPreview);
+            return dayDiv;
+        }
+
+        function changeMonth(delta) {
+            currentDate.setMonth(currentDate.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function goToToday() {
+            currentDate = new Date();
+            renderCalendar();
+        }
+
+        function openModal(dateKey) {
+            selectedDate = dateKey;
+            const [year, month, day] = dateKey.split('-');
+            document.getElementById('modalTitle').textContent = `${year}년 ${parseInt(month)}월 ${parseInt(day)}일`;
+            document.getElementById('eventTitle').value = '';
+            document.getElementById('eventMemo').value = '';
+            selectCategory('work');
+            renderEventsList();
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        function selectCategory(category) {
+            selectedCategory = category;
+            document.querySelectorAll('.category-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            document.querySelector(`.category-option.${category}`).classList.add('selected');
+        }
+
+        function saveEvent() {
+            const title = document.getElementById('eventTitle').value.trim();
+            if (!title) {
+                alert('일정 제목을 입력해주세요.');
+                return;
+            }
+
+            if (!events[selectedDate]) {
+                events[selectedDate] = [];
+            }
+
+            events[selectedDate].push({
+                id: Date.now(),
+                title: title,
+                category: selectedCategory,
+                memo: document.getElementById('eventMemo').value.trim()
+            });
+
+            localStorage.setItem('calendarEvents', JSON.stringify(events));
+            document.getElementById('eventTitle').value = '';
+            document.getElementById('eventMemo').value = '';
+            renderEventsList();
+            renderCalendar();
+        }
+
+        function deleteEvent(eventId) {
+            if (confirm('이 일정을 삭제하시겠습니까?')) {
+                events[selectedDate] = events[selectedDate].filter(e => e.id !== eventId);
+                if (events[selectedDate].length === 0) {
+                    delete events[selectedDate];
+                }
+                localStorage.setItem('calendarEvents', JSON.stringify(events));
+                renderEventsList();
+                renderCalendar();
+            }
+        }
+
+        function renderEventsList() {
+            const list = document.getElementById('eventsList');
+            const dateEvents = events[selectedDate] || [];
+
+            if (dateEvents.length === 0) {
+                list.innerHTML = '<div class="no-events">등록된 일정이 없습니다.</div>';
+                return;
+            }
+
+            list.innerHTML = dateEvents.map(event => `
+                <div class="event-item ${event.category}">
+                    <div class="event-info">
+                        <h4>${event.title}</h4>
+                        ${event.memo ? `<p>${event.memo}</p>` : ''}
+                    </div>
+                    <button class="delete-event" onclick="deleteEvent(${event.id})">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('modalOverlay').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('modalOverlay')) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        renderCalendar();
+    </script>
+</body>
+</html>
